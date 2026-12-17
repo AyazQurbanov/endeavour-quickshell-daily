@@ -1,0 +1,25 @@
+# Local reference media & AI authoring files (kept local only)
+reference/
+.agents/
+PROMPT.md
+AGENTS.md
+*.mp4
+*.mkv
+*.mov
+
+# OS & editor artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python / caches
+__pycache__/
+*.py[cod]
+
+# User local runtime override (untracked; install.sh seeds ~/.config/quickshell/config.local.json)
+config/quickshell/config.local.json

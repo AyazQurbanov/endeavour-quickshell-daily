@@ -1,0 +1,16 @@
+{
+  "city": "Baku",
+  "temperatureUnit": "C",
+  "idleTitle": "totally not hyprland",
+  "workspaceLabels": ["I", "II", "III", "IV", "V", "VI"],
+  "avatarPath": "~/.local/share/endeavour-quickshell-daily/assets/avatar.png",
+  "wallpaperPath": "~/.local/share/endeavour-quickshell-daily/assets/wallpapers/crimson-fissure.png",
+  "nightLightTemperature": 4500,
+  "lyrics": {
+    "enabled": true,
+    "aboveWindows": false
+  },
+  "weatherRefreshMinutes": 20,
+  "terminal": "kitty",
+  "editor": ""
+}
