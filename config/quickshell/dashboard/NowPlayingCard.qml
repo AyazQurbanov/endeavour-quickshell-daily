@@ -48,10 +48,10 @@ Item {
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: Theme.cardBgSolid }
-                GradientStop { position: 0.36; color: Qt.rgba(34 / 255, 24 / 255, 26 / 255, 0.96) }
-                GradientStop { position: 0.62; color: Qt.rgba(34 / 255, 24 / 255, 26 / 255, 0.56) }
-                GradientStop { position: 0.86; color: Qt.rgba(34 / 255, 24 / 255, 26 / 255, 0.18) }
-                GradientStop { position: 1.0; color: Qt.rgba(34 / 255, 24 / 255, 26 / 255, 0.10) }
+                GradientStop { position: 0.36; color: Theme.cardBgSolid }
+                GradientStop { position: 0.62; color: Theme.scrimMid }
+                GradientStop { position: 0.86; color: Theme.scrimLow }
+                GradientStop { position: 1.0; color: Theme.scrimMin }
             }
         }
 
@@ -105,7 +105,7 @@ Item {
             implicitWidth: ctrlRow.implicitWidth + 8
             implicitHeight: 24
             radius: 7
-            color: Qt.rgba(18 / 255, 13 / 255, 14 / 255, 0.72)
+            color: Theme.controlsBg
             border.width: 1
             border.color: Theme.borderFaint
             opacity: cardHover.hovered ? 1.0 : 0.72
@@ -170,7 +170,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 2
-            color: Qt.rgba(255, 255, 255, 0.06)
+            color: Theme.progressTrack
 
             Rectangle {
                 anchors.left: parent.left

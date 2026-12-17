@@ -14,7 +14,7 @@ Rectangle {
     implicitWidth: contentRow.implicitWidth + 14
     implicitHeight: 22
     radius: Theme.radiusItem
-    color: dashboardOpen ? Theme.accentSoft : (hovered ? Qt.rgba(255 / 255, 208 / 255, 200 / 255, 0.08) : "transparent")
+    color: dashboardOpen ? Theme.accentSoft : (hovered ? Theme.hoverOverlay : "transparent")
     border.width: dashboardOpen ? 1 : 0
     border.color: Theme.accentBorder
 

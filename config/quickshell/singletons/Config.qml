@@ -15,6 +15,8 @@ Singleton {
     property var _baseData: ({})
     property var _localData: ({})
 
+    property string themeName: "crimson-fissure"
+    property bool themeSyncWallpaper: true
     property string city: "Baku"
     property string temperatureUnit: "C"
     property string idleTitle: "totally not hyprland"
@@ -65,6 +67,8 @@ Singleton {
         const localLyrics = (root._localData && typeof root._localData.lyrics === "object") ? root._localData.lyrics : {};
         const lyrics = Object.assign({}, baseLyrics, localLyrics);
 
+        root.themeName = typeof merged.theme === "string" && merged.theme.trim().length > 0 ? merged.theme.trim() : "crimson-fissure";
+        root.themeSyncWallpaper = merged.themeSyncWallpaper !== undefined ? Boolean(merged.themeSyncWallpaper) : true;
         root.city = typeof merged.city === "string" && merged.city.trim().length > 0 ? merged.city.trim() : "Baku";
         root.temperatureUnit = (typeof merged.temperatureUnit === "string" && merged.temperatureUnit.toUpperCase() === "F") ? "F" : "C";
         root.idleTitle = typeof merged.idleTitle === "string" ? merged.idleTitle : "totally not hyprland";

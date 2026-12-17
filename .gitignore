@@ -2,6 +2,7 @@
 reference/
 .agents/
 PROMPT.md
+PROMPT_THEMES.md
 AGENTS.md
 *.mp4
 *.mkv
@@ -21,5 +22,9 @@ Desktop.ini
 __pycache__/
 *.py[cod]
 
-# User local runtime override (untracked; install.sh seeds ~/.config/quickshell/config.local.json)
+# User local runtime override (untracked; install.sh & set-theme.sh manage these)
 config/quickshell/config.local.json
+config/hypr/conf.d/theme.local.conf
+config/hypr/hyprlock-theme.local.conf
+config/kitty/theme.local.conf
+config/fuzzel/theme.local.ini

@@ -48,7 +48,7 @@ PanelWindow {
         radius: 6
         color: Theme.lyricsBg
         border.width: 1
-        border.color: Qt.rgba(255 / 255, 208 / 255, 200 / 255, 0.05)
+        border.color: Theme.lyricsBorder
         opacity: LyricsState.active ? 1.0 : 0.0
 
         Behavior on opacity {

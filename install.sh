@@ -17,6 +17,7 @@ SKIP_PACKAGES=0
 GIT_QUICKSHELL=0
 UNINSTALL=0
 CITY_OVERRIDE=""
+THEME_OVERRIDE=""
 BACKUP_DIR=""
 
 if [[ -t 1 ]]; then
@@ -64,6 +65,8 @@ Options:
   --git-quickshell   Install quickshell-git from AUR instead of official extra/quickshell
   --city <name>      Pre-seed weather city in ~/.config/quickshell/config.local.json
                      (default from config.json is "Baku"; use "auto" for IP detection)
+  --theme <id>       Pre-seed active theme ID from config/quickshell/themes.json
+                     (default: "crimson-fissure")
   --uninstall        Remove symlinks created by this repo and restore the latest backup
   -h, --help         Show this help message and exit
 EOF
@@ -100,6 +103,22 @@ parse_args() {
                 CITY_OVERRIDE="${1#*=}"
                 if [[ -z "${CITY_OVERRIDE}" ]]; then
                     err "--city requires a non-empty value."
+                    exit 2
+                fi
+                shift
+                ;;
+            --theme)
+                if [[ $# -lt 2 || -z "$2" ]]; then
+                    err "--theme requires a theme ID."
+                    exit 2
+                fi
+                THEME_OVERRIDE="$2"
+                shift 2
+                ;;
+            --theme=*)
+                THEME_OVERRIDE="${1#*=}"
+                if [[ -z "${THEME_OVERRIDE}" ]]; then
+                    err "--theme requires a theme ID."
                     exit 2
                 fi
                 shift
@@ -322,18 +341,41 @@ deploy_configs() {
     deploy_link "${REPO_DIR}/assets" "${ASSETS_LINK}" "assets"
 
     local local_cfg="${CONFIG_HOME}/quickshell/config.local.json"
-    if [[ -n "${CITY_OVERRIDE}" ]]; then
-        info "Setting weather city to '${CITY_OVERRIDE}' in ${local_cfg}..."
+    if [[ -n "${CITY_OVERRIDE}" || -n "${THEME_OVERRIDE}" ]]; then
+        if [[ -n "${THEME_OVERRIDE}" ]]; then
+            local py_bin=""
+            if command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then
+                py_bin="python3"
+            elif command -v python >/dev/null 2>&1 && python --version >/dev/null 2>&1; then
+                py_bin="python"
+            fi
+            if [[ -n "${py_bin}" && -f "${REPO_DIR}/config/quickshell/themes.json" ]]; then
+                if ! "${py_bin}" - "${REPO_DIR}/config/quickshell/themes.json" "${THEME_OVERRIDE}" <<'PY'
+import json, sys
+from pathlib import Path
+ids = [t.get("id") for t in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("themes", [])]
+if sys.argv[2] not in ids:
+    print(", ".join(str(i) for i in ids if i))
+    sys.exit(1)
+PY
+                then
+                    err "Unknown theme '${THEME_OVERRIDE}' passed to --theme (see available IDs above)."
+                    exit 2
+                fi
+            fi
+        fi
+        info "Updating local overrides in ${local_cfg}..."
         if [[ ${DRY_RUN} -eq 1 ]]; then
-            printf '%s[DRY]%s  update %s with city=%s\n' "${C_DIM}" "${C_RESET}" "${local_cfg}" "${CITY_OVERRIDE}"
+            printf '%s[DRY]%s  update %s (city=%s theme=%s)\n' "${C_DIM}" "${C_RESET}" "${local_cfg}" "${CITY_OVERRIDE:-<keep>}" "${THEME_OVERRIDE:-<keep>}"
         else
-            python3 - "${local_cfg}" "${CITY_OVERRIDE}" <<'PY'
+            python3 - "${local_cfg}" "${CITY_OVERRIDE}" "${THEME_OVERRIDE}" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 cfg_path = Path(sys.argv[1])
 city = sys.argv[2]
+theme = sys.argv[3]
 data = {}
 if cfg_path.is_file():
     try:
@@ -342,7 +384,10 @@ if cfg_path.is_file():
             data = loaded
     except Exception:
         data = {}
-data["city"] = city
+if city:
+    data["city"] = city
+if theme:
+    data["theme"] = theme
 cfg_path.parent.mkdir(parents=True, exist_ok=True)
 cfg_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
@@ -372,6 +417,13 @@ PY
         while IFS= read -r -d '' script; do
             run_cmd chmod +x "${script}"
         done < <(find "${REPO_DIR}/config/quickshell/scripts" -maxdepth 1 -type f \( -name '*.py' -o -name '*.sh' \) -print0)
+    fi
+
+    info "Initializing local theme overrides (set-theme.sh --init-only)..."
+    if [[ -n "${THEME_OVERRIDE}" ]]; then
+        run_cmd "${REPO_DIR}/config/hypr/scripts/set-theme.sh" "${THEME_OVERRIDE}" --init-only
+    else
+        run_cmd "${REPO_DIR}/config/hypr/scripts/set-theme.sh" --init-only
     fi
 }
 

@@ -10,7 +10,7 @@ Rectangle {
     implicitWidth: visible ? mediaRow.implicitWidth + 12 : 0
     implicitHeight: 22
     radius: Theme.radiusItem
-    color: mediaMouse.containsMouse ? Qt.rgba(255 / 255, 208 / 255, 200 / 255, 0.08) : "transparent"
+    color: mediaMouse.containsMouse ? Theme.hoverOverlay : "transparent"
 
     Behavior on color {
         ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }

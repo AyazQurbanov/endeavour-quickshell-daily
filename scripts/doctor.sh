@@ -73,6 +73,89 @@ for cfg in "${CONFIG_HOME}/quickshell/config.json" "${CONFIG_HOME}/quickshell/co
     fi
 done
 
+section "Themes & Wallpapers"
+themes_file="${CONFIG_HOME}/quickshell/themes.json"
+if [[ -f "${themes_file}" ]] && command -v python3 >/dev/null 2>&1; then
+    if python3 - "${themes_file}" "${ASSETS_DIR}/wallpapers" <<'PY'
+import hashlib, json, re, sys
+from pathlib import Path
+
+cat = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+wp_dir = Path(sys.argv[2])
+themes = cat.get("themes", [])
+if not themes:
+    print("themes.json has no themes", file=sys.stderr)
+    sys.exit(1)
+
+req = (
+    "base", "popup", "menu", "card", "cardSolid", "cardHover", "tile",
+    "tileHover", "tray", "lyrics", "tint", "accent", "accentHover",
+    "accentAlt", "onAccent", "danger", "textPrimary", "textSecondary",
+    "textMuted", "textDim",
+)
+hex_re = re.compile(r"^#[0-9a-fA-F]{6}$")
+seen_names = set()
+seen_hashes = {}
+problems = []
+
+for t in themes:
+    tid = t.get("id", "<unknown>")
+    for k in req:
+        v = t.get(k, "")
+        if not isinstance(v, str) or not hex_re.match(v):
+            problems.append(f"{tid}: invalid hex for {k}: {v!r}")
+    ansi = t.get("ansi", [])
+    if not isinstance(ansi, list) or len(ansi) != 16 or any(not isinstance(c, str) or not hex_re.match(c) for c in ansi):
+        problems.append(f"{tid}: ansi must contain 16 #RRGGBB colors")
+    wp = t.get("wallpaper", "")
+    if not wp:
+        problems.append(f"{tid}: missing wallpaper field")
+    elif wp in seen_names:
+        problems.append(f"{tid}: duplicate wallpaper filename {wp}")
+    else:
+        seen_names.add(wp)
+        p = wp_dir / wp
+        if not p.is_file():
+            problems.append(f"{tid}: missing wallpaper file {p}")
+        else:
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            if digest in seen_hashes:
+                problems.append(f"{tid}: wallpaper {wp} is byte-identical to {seen_hashes[digest]}")
+            else:
+                seen_hashes[digest] = wp
+
+if problems:
+    print("\n".join(problems), file=sys.stderr)
+    sys.exit(1)
+print(f"{len(themes)} themes validated with distinct wallpapers")
+PY
+    then
+        ok "Theme catalog valid (all hex colors, ANSI palettes & distinct wallpapers)"
+    else
+        fail "Theme catalog validation failed (see errors above)"
+    fi
+else
+    fail "Missing ${themes_file} (or python3 unavailable)"
+fi
+
+for tlocal in \
+    "${CONFIG_HOME}/hypr/conf.d/theme.local.conf" \
+    "${CONFIG_HOME}/hypr/hyprlock-theme.local.conf" \
+    "${CONFIG_HOME}/kitty/theme.local.conf" \
+    "${CONFIG_HOME}/fuzzel/theme.local.ini"; do
+    if [[ -f "${tlocal}" ]]; then
+        ok "Generated theme file: ${tlocal}"
+    else
+        warn "Missing ${tlocal} (run ~/.config/hypr/scripts/set-theme.sh --init-only)"
+    fi
+done
+
+if [[ -x "${CONFIG_HOME}/hypr/scripts/set-theme.sh" ]]; then
+    ok "Executable: ${CONFIG_HOME}/hypr/scripts/set-theme.sh"
+else
+    warn "Not executable or missing: ${CONFIG_HOME}/hypr/scripts/set-theme.sh"
+fi
+
 section "Core Binaries"
 for bin in quickshell hyprpaper hyprlock hypridle hyprsunset kitty fuzzel grim slurp wl-copy cliphist playerctl wpctl jq curl python3 systemd-inhibit; do
     if command -v "${bin}" >/dev/null 2>&1; then

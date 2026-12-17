@@ -28,7 +28,7 @@ Item {
                 implicitWidth: Math.max(20, wsLabel.implicitWidth + 10)
                 implicitHeight: 22
                 radius: 5
-                color: hovered && !focused ? Qt.rgba(255 / 255, 208 / 255, 200 / 255, 0.08) : "transparent"
+                color: hovered && !focused ? Theme.hoverOverlay : "transparent"
 
                 Behavior on color {
                     ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }

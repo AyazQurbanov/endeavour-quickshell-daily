@@ -1,4 +1,6 @@
 {
+  "theme": "crimson-fissure",
+  "themeSyncWallpaper": true,
   "city": "Baku",
   "temperatureUnit": "C",
   "idleTitle": "totally not hyprland",

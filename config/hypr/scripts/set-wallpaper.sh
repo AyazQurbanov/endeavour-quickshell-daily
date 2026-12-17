@@ -1,7 +1,36 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-local_cfg="${HOME}/.config/quickshell/config.local.json"
+local_cfg="${XDG_CONFIG_HOME:-${HOME}/.config}/quickshell/config.local.json"
+quiet=0
+no_save=0
+restore=0
+target_arg=""
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --quiet)
+            quiet=1
+            shift
+            ;;
+        --no-save)
+            no_save=1
+            shift
+            ;;
+        --restore)
+            restore=1
+            shift
+            ;;
+        -*)
+            printf 'Unknown option: %s\n' "$1" >&2
+            exit 2
+            ;;
+        *)
+            target_arg="$1"
+            shift
+            ;;
+    esac
+done
 
 apply_wallpaper() {
     local target="$1"
@@ -10,7 +39,7 @@ apply_wallpaper() {
     fi
 }
 
-if [[ "${1:-}" == "--restore" ]]; then
+if [[ ${restore} -eq 1 ]]; then
     [[ -f "${local_cfg}" ]] || exit 0
     saved="$(python3 - "${local_cfg}" <<'PY'
 import json
@@ -33,16 +62,17 @@ PY
     exit 0
 fi
 
-if [[ $# -lt 1 ]]; then
-    printf 'Usage: %s <image-path> | --restore\n' "$0" >&2
+if [[ -z "${target_arg}" ]]; then
+    printf 'Usage: %s [--quiet] [--no-save] <image-path> | --restore\n' "$0" >&2
     exit 2
 fi
 
-target="$(realpath -e "$1")"
+target="$(realpath -e "${target_arg}")"
 apply_wallpaper "${target}"
 
-mkdir -p "$(dirname "${local_cfg}")"
-python3 - "${local_cfg}" "${target}" <<'PY'
+if [[ ${no_save} -eq 0 ]]; then
+    mkdir -p "$(dirname "${local_cfg}")"
+    python3 - "${local_cfg}" "${target}" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -60,7 +90,8 @@ if cfg_path.is_file():
 data["wallpaperPath"] = wp_path
 cfg_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
+fi
 
-if command -v notify-send >/dev/null 2>&1; then
+if [[ ${quiet} -eq 0 ]] && command -v notify-send >/dev/null 2>&1; then
     notify-send -a "Wallpaper" "Wallpaper updated" "$(basename "${target}")" || true
 fi

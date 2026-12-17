@@ -82,6 +82,38 @@ Singleton {
         powerProc.running = true;
     }
 
+    function _runThemeScript(args) {
+        const homeScript = Config.homeDir + "/.config/hypr/scripts/set-theme.sh";
+        const repoScript = decodeURIComponent(Qt.resolvedUrl("../../hypr/scripts/set-theme.sh").toString().replace("file://", ""));
+        themeProc.command = [
+            "bash",
+            "-c",
+            "home=\"$1\"; repo=\"$2\"; shift 2; if [ -f \"$home\" ]; then exec bash \"$home\" \"$@\"; elif [ -f \"$repo\" ]; then exec bash \"$repo\" \"$@\"; fi",
+            "--",
+            homeScript,
+            repoScript
+        ].concat(args);
+        themeProc.running = false;
+        themeProc.running = true;
+    }
+
+    function setTheme(themeId) {
+        if (!themeId || typeof themeId !== "string")
+            return;
+        Config.themeName = themeId;
+        _runThemeScript([themeId]);
+    }
+
+    function cycleTheme(delta) {
+        _runThemeScript([delta < 0 ? "--prev" : "--next"]);
+    }
+
+    function toggleThemeSyncWallpaper() {
+        const next = !Config.themeSyncWallpaper;
+        Config.themeSyncWallpaper = next;
+        _runThemeScript(["--sync-wallpaper", next ? "on" : "off"]);
+    }
+
     function openConfig() {
         const term = Config.terminal || "kitty";
         const ed = Config.editor || "";
@@ -147,6 +179,7 @@ Singleton {
     Process { id: muteProc }
     Process { id: powerProc }
     Process { id: configProc }
+    Process { id: themeProc }
 
     Timer {
         id: recheckTimer
